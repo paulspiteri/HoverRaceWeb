@@ -301,7 +301,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 void SDL_AppQuit(void *appstate, SDL_AppResult result) {
     std::cout << "AppQuit" << std::endl;
-    ImGui_ImplSDL3_Shutdown();
+    // SDL also calls AppQuit when startup fails before the ImGui SDL backend is ready.
+    if (ImGui::GetCurrentContext() && ImGui::GetIO().BackendPlatformUserData) {
+        ImGui_ImplSDL3_Shutdown();
+    }
 
     delete game;
     game = nullptr;

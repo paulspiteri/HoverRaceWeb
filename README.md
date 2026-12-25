@@ -65,12 +65,26 @@ npm run dev
 
 ### Native Build
 
+On NixOS, build and launch the SDL3 + OpenGL game from the repository root with
+
+```sh
+nix develop -c ./build-native.sh --run
+```
+
+Run the same command after editing a shader in `VideoServices/GL/shaders/`.
+The Linux Nix shell supplies the pinned C++ dependencies and shader compiler.
+
+For a manual build, run the game from the output directory so it can find its assets.
+
 ```sh
 cmake -B build
 cmake --build build
+cd build/out
+./GameSDL
 ```
 
-Produces a native SDL3 + OpenGL binary for local testing without a browser.
+The default track is Steeplechase. Hold Shift to accelerate, use Left and Right
+to steer, and press Up to jump.
 
 ## Tracks
 

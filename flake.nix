@@ -26,6 +26,7 @@
       devShells = forAllSystems (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          deps = import ./nix/deps.nix { inherit pkgs; };
           linuxLibs = pkgs.lib.optionals pkgs.stdenv.isLinux [
             pkgs.libGL
             pkgs.libx11
@@ -33,8 +34,12 @@
             pkgs.libxrandr
             pkgs.libxi
             pkgs.libxext
+            pkgs.libxfixes
             pkgs.libxcb
             pkgs.wayland
+            pkgs.wayland-scanner
+            pkgs.libffi
+            pkgs.libdecor
             pkgs.libxkbcommon
             pkgs.alsa-lib
             pkgs.libpulseaudio
@@ -57,7 +62,15 @@
               pkgs.emscripten
             ] ++ linuxLibs;
 
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath linuxLibs;
+            # Keep Mesa on the shell's glibc even when NixOS has newer drivers.
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath
+              (linuxLibs ++ pkgs.lib.optional pkgs.stdenv.isLinux pkgs.mesa);
+            __EGL_VENDOR_LIBRARY_DIRS = pkgs.lib.optionalString pkgs.stdenv.isLinux
+              "${pkgs.mesa}/share/glvnd/egl_vendor.d:/run/opengl-driver/share/glvnd/egl_vendor.d";
+
+            # Use the pinned sources and Nix-compatible shader compiler.
+            HOVERRACE_CMAKE_CACHE = pkgs.lib.optionalString pkgs.stdenv.isLinux
+              (toString deps.cmakeCache);
 
             shellHook = ''
               echo "HoverRaceWeb dev shell — Node $(node --version), CMake $(cmake --version | head -1)"

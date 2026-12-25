@@ -1,7 +1,4 @@
-# Vendored C++ dependencies that the root CMakeLists.txt normally pulls with
-# FetchContent. In the Nix sandbox there is no network at configure time, so we
-# prefetch each source (fixed-output derivation) and point CMake at it with
-# -DFETCHCONTENT_SOURCE_DIR_<UPPERCASE_NAME>=<store path>.
+# Pinned C++ sources for the Linux dev shell and sandboxed WebAssembly build.
 { pkgs }:
 let
   inherit (pkgs) fetchFromGitHub;
@@ -75,4 +72,13 @@ let
 in
 sources // {
   inherit sokolToolsBin shdcPlatform;
+
+  # Load with cmake -C so both builds use the same FetchContent overrides.
+  cmakeCache = pkgs.writeText "hoverrace-deps.cmake" ''
+    set(FETCHCONTENT_SOURCE_DIR_SDL "${sources.sdl}" CACHE PATH "" FORCE)
+    set(FETCHCONTENT_SOURCE_DIR_SOKOL "${sources.sokol}" CACHE PATH "" FORCE)
+    set(FETCHCONTENT_SOURCE_DIR_GLM "${sources.glm}" CACHE PATH "" FORCE)
+    set(FETCHCONTENT_SOURCE_DIR_IMGUI "${sources.imgui}" CACHE PATH "" FORCE)
+    set(FETCHCONTENT_SOURCE_DIR_SOKOL-TOOLS-BIN "${sokolToolsBin}" CACHE PATH "" FORCE)
+  '';
 }

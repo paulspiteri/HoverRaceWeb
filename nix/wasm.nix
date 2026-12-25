@@ -46,13 +46,7 @@ pkgs.stdenv.mkDerivation {
     # (see GameSDL/CMakeLists.txt); that path isn't in our narrowed source.
     mkdir -p Web/Client/public
 
-    emcmake cmake -B build-web -S . \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DFETCHCONTENT_SOURCE_DIR_SDL=${deps.sdl} \
-      -DFETCHCONTENT_SOURCE_DIR_SOKOL=${deps.sokol} \
-      -DFETCHCONTENT_SOURCE_DIR_GLM=${deps.glm} \
-      -DFETCHCONTENT_SOURCE_DIR_IMGUI=${deps.imgui} \
-      -DFETCHCONTENT_SOURCE_DIR_SOKOL-TOOLS-BIN=${deps.sokolToolsBin}
+    emcmake cmake -B build-web -S . -C ${deps.cmakeCache} -DCMAKE_BUILD_TYPE=Release
 
     runHook postConfigure
   '';
