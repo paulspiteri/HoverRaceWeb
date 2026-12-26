@@ -59,6 +59,7 @@ add_library(VideoServices STATIC
     VideoBuffer.cpp
     VideoBuffer2DDraw.cpp
     GL/GLRenderer.cpp
+    GL/HDTextures.cpp
     GL/GLViewport.cpp
     GL/GLViewport.h
     GL/sokol_impl.cpp

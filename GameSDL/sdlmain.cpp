@@ -227,6 +227,10 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
         if (event->type == SDL_EVENT_KEY_DOWN) {
             switch (event->key.key) {
+                case SDLK_H:
+                    if (game && !(event->key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)))
+                        game->ToggleTextures();
+                    break;
                 case SDLK_LSHIFT:
                 case SDLK_RSHIFT:
                     lControlState |= MR_MainCharacter::eMotorOn;

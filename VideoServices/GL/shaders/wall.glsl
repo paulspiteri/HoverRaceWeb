@@ -44,7 +44,10 @@ out vec4 frag_color;
 void main() {
     vec2 uv = fract(wall_uv);
     vec2 atlas_uv = mix(atlas_coord.xy, atlas_coord.zw, uv);
-    frag_color = texture(sampler2D(atlas_tex, wrap_sampler), atlas_uv);
+    // Compute the sampling footprint before wrapping UVs at tile boundaries.
+    vec2 continuous_uv = wall_uv * (atlas_coord.zw - atlas_coord.xy);
+    frag_color = textureGrad(sampler2D(atlas_tex, wrap_sampler), atlas_uv,
+                             dFdx(continuous_uv), dFdy(continuous_uv));
 }
 @end
 

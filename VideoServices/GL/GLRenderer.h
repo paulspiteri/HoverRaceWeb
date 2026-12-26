@@ -3,6 +3,7 @@
 #include <array>
 
 #include "Camera.h"
+#include "HDTextures.h"
 #include "SokolState.h"
 #include "../Sprite.h"
 #include "SDL3/SDL.h"
@@ -104,6 +105,8 @@ template<size_t NumLevels>
 struct TextureData
 {
     MR_UInt32 id;   // high bit for 'b' animation frame
+    bool floorGrid = false;
+    std::array<MipmapLevel, NumLevels> overrides{};
     AtlasCoords atlas_coords;
     std::array<MipmapLevel, NumLevels> levels;
 };
@@ -140,6 +143,7 @@ class GLRenderer
     std::vector<TextureData<1>> sprites;
     std::unordered_map<int, std::vector<FreeElementInstance>> freeElementInstances;
     VideoPalette* videoPalette;
+    HDTextures hdTextures{"ObjFac1.dathd"};
     uint32_t* ConvertTextureToRGBA8(const MR_ResBitmap* bitmap, uint8_t alpha = 0xFF, int mipmapLevel = 0);
     uint32_t* ConvertBackgroundToRGBA8(const MR_UInt8* backImage);
     uint32_t* ConvertSpriteToRGBA8(const MR_Sprite* sprite);
@@ -150,7 +154,22 @@ class GLRenderer
     void CopyTextureToAtlasWithPadding(uint32_t* atlas_pixels, int atlas_width,
                                         const MipmapLevel& level, int rect_x, int rect_y, int mipLevel, int padding);
     template<size_t N, size_t M>
-    std::tuple<sg_image, std::array<glm::vec4, N>> BindTexturesInternal(std::vector<TextureData<M>>& collection);
+    std::tuple<sg_image, std::array<glm::vec4, N>> BindTexturesInternal(std::vector<TextureData<M>>& collection, bool filterHD);
+    template<size_t N>
+    struct Atlas {
+        sg_image image{};
+        std::array<glm::vec4, N> coords{};
+    };
+    template<size_t N, size_t M>
+    Atlas<N> UploadAtlases(std::vector<TextureData<M>>& textures, Atlas<N>& alternate, bool spritesOnly = false);
+
+    // Only atlases with replacements need a second GPU image.
+    Atlas<32> alternateFloor, alternateWall, alternateSprites;
+    Atlas<64> alternateElements;
+    sg_image elementImage{}, alternateBackground{};
+    bool usingHD = true;
+    Uint64 textureNoticeUntil = 0;
+    bool HasHD() const;
     float CalculateFontScale(int height);
 
 
@@ -177,6 +196,7 @@ public:
     void BindSpriteTextures();
     void BindBackgroundVertices(const VerticesData<Vertex>& vertices);
     void BindBackgroundTexture(const MR_UInt8* backImage);
+    void ToggleTextures();
     void MakeGLContextCurrent() const;
     void BeginRender() const;
     void EndRender() const;

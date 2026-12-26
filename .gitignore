@@ -421,3 +421,6 @@ cmake-build-*/
 
 # Nix build result symlink
 /result
+
+# Generated HD texture archives
+*.dathd

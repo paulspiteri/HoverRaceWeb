@@ -58,6 +58,9 @@
               pkgs.gnumake
               pkgs.pkg-config
 
+              # Extract and repack texture archives
+              (pkgs.python3.withPackages (p: [ p.pillow ]))
+
               # Emscripten (web/WASM build)
               pkgs.emscripten
             ] ++ linuxLibs;

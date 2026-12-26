@@ -1,0 +1,682 @@
+[
+  {
+    "file": "bitmap_0001_ETALON.png",
+    "kind": "bitmap",
+    "id": 1,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0020_CAR_BUMPER.png",
+    "kind": "bitmap",
+    "id": 20,
+    "width": 256,
+    "height": 256,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0021_CAR_COCKPIT.png",
+    "kind": "bitmap",
+    "id": 21,
+    "width": 256,
+    "height": 256,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0022_CAR_MOTOR.png",
+    "kind": "bitmap",
+    "id": 22,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0023_CAR_MOTOR_ARM.png",
+    "kind": "bitmap",
+    "id": 23,
+    "width": 16,
+    "height": 16,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0024_CAR_MOTOR_FIRE.png",
+    "kind": "bitmap",
+    "id": 24,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0025_CAR_DRIVER_HEAD.png",
+    "kind": "bitmap",
+    "id": 25,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0026_CAR_DRIVER_NECK.png",
+    "kind": "bitmap",
+    "id": 26,
+    "width": 16,
+    "height": 16,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0027_CAR2_COCKPIT.png",
+    "kind": "bitmap",
+    "id": 27,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0028_CAR_MOTOR2.png",
+    "kind": "bitmap",
+    "id": 28,
+    "width": 32,
+    "height": 31,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0029_CAR_MOTOR3.png",
+    "kind": "bitmap",
+    "id": 29,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0030_MOTOR_SHELL.png",
+    "kind": "bitmap",
+    "id": 30,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0031_MOTOR_TRIM.png",
+    "kind": "bitmap",
+    "id": 31,
+    "width": 32,
+    "height": 32,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0040_CAR_COCKPIT1.png",
+    "kind": "bitmap",
+    "id": 40,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0041_CAR_COCKPIT2.png",
+    "kind": "bitmap",
+    "id": 41,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0042_CAR_COCKPIT3.png",
+    "kind": "bitmap",
+    "id": 42,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0043_CAR_COCKPIT4.png",
+    "kind": "bitmap",
+    "id": 43,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0044_CAR_COCKPIT5.png",
+    "kind": "bitmap",
+    "id": 44,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0045_CAR_COCKPIT6.png",
+    "kind": "bitmap",
+    "id": 45,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0046_CAR_COCKPIT7.png",
+    "kind": "bitmap",
+    "id": 46,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0047_CAR_COCKPIT8.png",
+    "kind": "bitmap",
+    "id": 47,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0048_CAR_COCKPIT9.png",
+    "kind": "bitmap",
+    "id": 48,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0049_CAR_COCKPIT10.png",
+    "kind": "bitmap",
+    "id": 49,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0050_CAR_COCKPIT21.png",
+    "kind": "bitmap",
+    "id": 50,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0051_CAR_COCKPIT22.png",
+    "kind": "bitmap",
+    "id": 51,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0052_CAR_COCKPIT23.png",
+    "kind": "bitmap",
+    "id": 52,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0053_CAR_COCKPIT24.png",
+    "kind": "bitmap",
+    "id": 53,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0054_CAR_COCKPIT25.png",
+    "kind": "bitmap",
+    "id": 54,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0055_CAR_COCKPIT26.png",
+    "kind": "bitmap",
+    "id": 55,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0056_CAR_COCKPIT27.png",
+    "kind": "bitmap",
+    "id": 56,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0057_CAR_COCKPIT28.png",
+    "kind": "bitmap",
+    "id": 57,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0058_CAR_COCKPIT29.png",
+    "kind": "bitmap",
+    "id": 58,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0059_CAR_COCKPIT2X.png",
+    "kind": "bitmap",
+    "id": 59,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0070_STRIPED_COCKPIT_1.png",
+    "kind": "bitmap",
+    "id": 70,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0071_STRIPED_COCKPIT_2.png",
+    "kind": "bitmap",
+    "id": 71,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0072_STRIPED_COCKPIT_3.png",
+    "kind": "bitmap",
+    "id": 72,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0073_STRIPED_COCKPIT_4.png",
+    "kind": "bitmap",
+    "id": 73,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0074_STRIPED_COCKPIT_5.png",
+    "kind": "bitmap",
+    "id": 74,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0075_STRIPED_COCKPIT_6.png",
+    "kind": "bitmap",
+    "id": 75,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0076_STRIPED_COCKPIT_7.png",
+    "kind": "bitmap",
+    "id": 76,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0077_STRIPED_COCKPIT_8.png",
+    "kind": "bitmap",
+    "id": 77,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0078_STRIPED_COCKPIT_9.png",
+    "kind": "bitmap",
+    "id": 78,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0079_STRIPED_COCKPIT_10.png",
+    "kind": "bitmap",
+    "id": 79,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0080_MISSILE_BODY.png",
+    "kind": "bitmap",
+    "id": 80,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0081_MISSILE_WING.png",
+    "kind": "bitmap",
+    "id": 81,
+    "width": 32,
+    "height": 32,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0085_PWRUP_MAP.png",
+    "kind": "bitmap",
+    "id": 85,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0086_MINE_OFF.png",
+    "kind": "bitmap",
+    "id": 86,
+    "width": 32,
+    "height": 32,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0087_MINE_ON.png",
+    "kind": "bitmap",
+    "id": 87,
+    "width": 32,
+    "height": 32,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_0088_BUMPERGATE_MAP.png",
+    "kind": "bitmap",
+    "id": 88,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1051_STD_FLOOR.png",
+    "kind": "bitmap",
+    "id": 1051,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1052_STD_RIGHT_WALL.png",
+    "kind": "bitmap",
+    "id": 1052,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1053_STD_LEFT_WALL.png",
+    "kind": "bitmap",
+    "id": 1053,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1054_RED_RIGHT_WALL.png",
+    "kind": "bitmap",
+    "id": 1054,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1055_RED_LEFT_WALL.png",
+    "kind": "bitmap",
+    "id": 1055,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1056_GREEN_RIGHT_WALL.png",
+    "kind": "bitmap",
+    "id": 1056,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1057_GREEN_LEFT_WALL.png",
+    "kind": "bitmap",
+    "id": 1057,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1058_STEP_WALL.png",
+    "kind": "bitmap",
+    "id": 1058,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1059_PASS_RIGHT_WALL.png",
+    "kind": "bitmap",
+    "id": 1059,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1060_PASS_LEFT_WALL.png",
+    "kind": "bitmap",
+    "id": 1060,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1061_DO_NOT_ENTER_WALL1.png",
+    "kind": "bitmap",
+    "id": 1061,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1062_DO_NOT_ENTER_WALL2.png",
+    "kind": "bitmap",
+    "id": 1062,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1063_BLUE_BUBBLE_FLOOR.png",
+    "kind": "bitmap",
+    "id": 1063,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1064_SPEED_ZONE.png",
+    "kind": "bitmap",
+    "id": 1064,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1065_FUEL_ZONE.png",
+    "kind": "bitmap",
+    "id": 1065,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1066_YELLOW_STEP.png",
+    "kind": "bitmap",
+    "id": 1066,
+    "width": 8,
+    "height": 8,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1067_CHECKER.png",
+    "kind": "bitmap",
+    "id": 1067,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1068_PIT_WORD.png",
+    "kind": "bitmap",
+    "id": 1068,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1069_FINISH_WORD.png",
+    "kind": "bitmap",
+    "id": 1069,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1070_RED_RIGHT_WALL_OFF.png",
+    "kind": "bitmap",
+    "id": 1070,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1071_RED_LEFT_WALL_OFF.png",
+    "kind": "bitmap",
+    "id": 1071,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1072_GREEN_RIGHT_WALL_OFF.png",
+    "kind": "bitmap",
+    "id": 1072,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1073_GREEN_LEFT_WALL_OFF.png",
+    "kind": "bitmap",
+    "id": 1073,
+    "width": 128,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1074_YELLOW_NEON.png",
+    "kind": "bitmap",
+    "id": 1074,
+    "width": 32,
+    "height": 32,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1075_YELLOW_NEON_FLASH.png",
+    "kind": "bitmap",
+    "id": 1075,
+    "width": 32,
+    "height": 32,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1076_STD_WALL.png",
+    "kind": "bitmap",
+    "id": 1076,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "bitmap_1077_STD_WALL_TOP.png",
+    "kind": "bitmap",
+    "id": 1077,
+    "width": 64,
+    "height": 64,
+    "frames": 1
+  },
+  {
+    "file": "sky_The_Alley2.png",
+    "kind": "sky",
+    "id": 1053873944,
+    "width": 2048,
+    "height": 256,
+    "frames": 1
+  },
+  {
+    "file": "sky_Steeplechase.png",
+    "kind": "sky",
+    "id": 2658193952,
+    "width": 2048,
+    "height": 256,
+    "frames": 1
+  },
+  {
+    "file": "sky_ClassicH.png",
+    "kind": "sky",
+    "id": 3580551524,
+    "width": 2048,
+    "height": 256,
+    "frames": 1
+  },
+  {
+    "file": "sky_The_River.png",
+    "kind": "sky",
+    "id": 4190495861,
+    "width": 2048,
+    "height": 256,
+    "frames": 1
+  },
+  {
+    "file": "sprite_0001_FONT1.png",
+    "kind": "sprite",
+    "id": 1,
+    "width": 44,
+    "height": 5472,
+    "frames": 96
+  },
+  {
+    "file": "sprite_0010_MISSILE_STAT.png",
+    "kind": "sprite",
+    "id": 10,
+    "width": 40,
+    "height": 400,
+    "frames": 10
+  },
+  {
+    "file": "sprite_0011_HOVER_ICONS.png",
+    "kind": "sprite",
+    "id": 11,
+    "width": 40,
+    "height": 400,
+    "frames": 10
+  },
+  {
+    "file": "sprite_0012_MINE_STAT.png",
+    "kind": "sprite",
+    "id": 12,
+    "width": 40,
+    "height": 200,
+    "frames": 5
+  },
+  {
+    "file": "sprite_0013_PWRUP_STAT.png",
+    "kind": "sprite",
+    "id": 13,
+    "width": 40,
+    "height": 360,
+    "frames": 9
+  }
+]
