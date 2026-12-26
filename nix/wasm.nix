@@ -19,6 +19,9 @@ let
       (src + "/VideoServices")
       (src + "/GameSDL")
       (src + "/Assets")
+      (src + "/Textures/HD")
+      (src + "/Textures/manifest.json")
+      (src + "/Textures/pack.py")
     ];
   };
 in
@@ -27,7 +30,11 @@ pkgs.stdenv.mkDerivation {
   version = "0.1.0";
   src = cppSrc;
 
-  nativeBuildInputs = [ pkgs.cmake pkgs.emscripten pkgs.python3 ];
+  nativeBuildInputs = [
+    pkgs.cmake
+    (pkgs.python3.withPackages (p: [ p.pillow ]))
+    pkgs.emscripten
+  ];
 
   configurePhase = ''
     runHook preConfigure
@@ -53,7 +60,10 @@ pkgs.stdenv.mkDerivation {
 
   buildPhase = ''
     runHook preBuild
-    cmake --build build-web
+    cmake --build build-web --target GameSDL --parallel "$NIX_BUILD_CORES"
+    # CMake permits SD-only builds. The published image must include the HD pack.
+    test -s build-web/Assets/ObjFac1.dathd
+    grep -Fq 'ObjFac1.dathd' Web/Client/public/hoverrace.js
     runHook postBuild
   '';
 
