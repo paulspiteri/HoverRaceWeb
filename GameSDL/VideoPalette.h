@@ -6,7 +6,7 @@ class MR_RecordFile;
 class VideoPalette
 {
     NoMFC::PALETTEENTRY  mPaletteEntries[256]{};
-    MR_UInt8*         mBackImage;
+    MR_UInt8*         mBackImage = nullptr;
 
     MR_UInt8* ReadBackPaletteFromTrackFile( MR_RecordFile* pRecordFile );
 

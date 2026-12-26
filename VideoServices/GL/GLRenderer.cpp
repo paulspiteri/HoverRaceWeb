@@ -1,6 +1,7 @@
 #include "GLRenderer.h"
 #include "../../ObjFac1/ObjFac1Res.h"
 #include <cstring>
+#include <cmath>
 
 #include "SDL3/SDL_video.h"
 
@@ -181,6 +182,7 @@ GLRenderer::GLRenderer(SDL_Window* glWindow, SDL_GLContext glContext, VideoPalet
     sg_sampler_desc edge_sampler_desc = {};
     edge_sampler_desc.min_filter = SG_FILTER_LINEAR;
     edge_sampler_desc.mag_filter = SG_FILTER_LINEAR;
+    edge_sampler_desc.mipmap_filter = SG_FILTER_LINEAR;
     edge_sampler_desc.wrap_u = SG_WRAP_CLAMP_TO_EDGE;
     edge_sampler_desc.wrap_v = SG_WRAP_CLAMP_TO_EDGE;
     state.edge_sampler = sg_make_sampler(&edge_sampler_desc);
@@ -212,7 +214,13 @@ GLRenderer::~GLRenderer()
 
     sg_destroy_buffer(state.bkg_bindings.vertex_buffers[0]);
     sg_destroy_buffer(state.bkg_bindings.index_buffer);
-    sg_destroy_image(state.bkg_bindings.images[0]);
+    // Water shares the floor atlas and all element bindings share one atlas.
+    for (sg_image image : {state.bkg_bindings.images[0], state.floor_bindings.images[0],
+                           state.wall_bindings.images[0], state.sprites_image, elementImage,
+                           alternateBackground, alternateFloor.image, alternateWall.image,
+                           alternateSprites.image, alternateElements.image}) {
+        if (image.id) sg_destroy_image(image);
+    }
     sg_destroy_sampler(state.bkg_bindings.samplers[0]);
     sg_destroy_pipeline(state.bkg_pipeline);
 
@@ -232,7 +240,6 @@ GLRenderer::~GLRenderer()
     sg_destroy_buffer(state.floor_bindings.index_buffer);
     sg_destroy_buffer(state.water_bindings.vertex_buffers[0]);
     sg_destroy_buffer(state.water_bindings.index_buffer);
-    sg_destroy_image(state.floor_bindings.images[0]);
     sg_destroy_sampler(state.floor_bindings.samplers[0]);
     sg_destroy_pipeline(state.free_element_pipeline);
     sg_destroy_pipeline(state.floor_pipeline);
@@ -389,6 +396,14 @@ void GLRenderer::BeginImguiFrame() const
 
 void GLRenderer::EndImguiFrame() const
 {
+    if (SDL_GetTicks() < textureNoticeUntil) {
+        const char* label = !HasHD() ? "SD (HD unavailable)" : usingHD ? "HD" : "SD";
+        auto* draw = ImGui::GetForegroundDrawList();
+        const auto size = ImGui::CalcTextSize(label);
+        const float y = ImGui::GetIO().DisplaySize.y - size.y - 24;
+        draw->AddRectFilled({12, y-4}, {size.x+36, y+size.y+4}, IM_COL32(10, 16, 25, 210), 5);
+        draw->AddText({24, y}, IM_COL32_WHITE, label);
+    }
     simgui_render();
 }
 
@@ -516,14 +531,61 @@ void GLRenderer::CopyTextureToAtlasWithPadding(uint32_t* atlas_pixels, int atlas
     }
 }
 
+// Average RGBA channels independently. Both CPU texture data and mip
+// atlases are tightly packed, with rows running in the same direction.
+static MipmapLevel HalfSize(const MipmapLevel& src)
+{
+    const int w = src.width / 2, h = src.height / 2;
+    MipmapLevel dst{w, h, new uint32_t[w*h]};
+    const auto* input = reinterpret_cast<const uint8_t*>(src.pixels);
+    auto* output = reinterpret_cast<uint8_t*>(dst.pixels);
+    const int stride = src.width * 4;
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            const auto* p = input + 2*y*stride + 8*x;
+            for (int c = 0; c < 4; ++c)
+                *output++ = (p[c] + p[c+4] + p[c+stride] + p[c+stride+4] + 2) / 4;
+        }
+    }
+    return dst;
+}
+
+// Smooth the bevels on distant floor tiles. A box filter alone retains
+// enough contrast for the grid to shimmer even when projected below a pixel.
+static void FadeFloorGrid(MipmapLevel& level)
+{
+    if (level.width > 32) return;
+    // Reduce contrast by a quarter per octave, reaching the mean at 4x4.
+    const float contrast = std::clamp(std::log2(level.width / 4.f) * .25f, 0.f, 1.f);
+    const int count = level.width * level.height;
+    auto* pixels = reinterpret_cast<uint8_t*>(level.pixels);
+    for (int c = 0; c < 4; ++c) {
+        int sum = 0;
+        for (int i = 0; i < count; ++i) sum += pixels[4*i+c];
+        const int average = (sum + count/2) / count;
+        for (int i = 0; i < count; ++i) {
+            auto& channel = pixels[4*i+c];
+            channel = static_cast<uint8_t>(average + (channel - average) * contrast + .5f);
+        }
+    }
+}
+
 template<size_t N, size_t M>
-std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(std::vector<TextureData<M>>& collection)
+std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(std::vector<TextureData<M>>& collection, bool filterHD)
 {
     std::vector<stbrp_rect> rects;
     rects.reserve(collection.size());
 
-    // Calculate padding for level 0 (maximum padding)
-    int level0Padding = ATLAS_PADDING << (M - 1);
+    // HD walls and vehicles need minification too. Leave the legacy atlases
+    // and HUD strips alone. Keep at least one padding texel at the last mip.
+    int maxMipmapLevels = filterHD && M == 1 ? 5 : M;
+    if (filterHD && M > 1) {
+        // A 1024px floor needs nine levels to reach the flat 4px mip.
+        for (const auto& t : collection)
+            while ((t.levels[0].width >> (maxMipmapLevels - 1)) > 4)
+                ++maxMipmapLevels;
+    }
+    const int level0Padding = ATLAS_PADDING << (maxMipmapLevels - 1);
 
     int max_dim = 0;
     for (const auto& texture : collection)
@@ -532,6 +594,11 @@ std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(
         rect.id = texture.id;
         rect.w = texture.levels[0].width + (level0Padding * 2);
         rect.h = texture.levels[0].height + (level0Padding * 2);
+        if (M > 1 && maxMipmapLevels > int(M)) {
+            // Keep each tile aligned in the extra levels, including SD fallbacks.
+            rect.w = (rect.w + level0Padding - 1) & -level0Padding;
+            rect.h = (rect.h + level0Padding - 1) & -level0Padding;
+        }
         max_dim = std::max(max_dim, std::max(rect.w, rect.h));
         rects.push_back(rect);
     }
@@ -550,9 +617,10 @@ std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(
         }
         else
         {
-            // If packing failed, double both dimensions
-            atlas_width *= 2;
-            atlas_height *= 2;
+            // Grow gradually to avoid a fourfold jump in HD atlas memory.
+            const int alignment = std::max(32, level0Padding);
+            atlas_width += ((atlas_width / 4 + alignment - 1) / alignment) * alignment;
+            atlas_height = atlas_width;
         }
     }
 
@@ -571,9 +639,6 @@ std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(
         texture.atlas_coords.v2 = static_cast<float>(rect.y + level0Padding + texture.levels[0].height) / atlas_height;
     }
 
-    // Determine maximum number of mipmap levels to create
-    int maxMipmapLevels = M;  // Use the template parameter
-
     // Create atlas for each mipmap level
     std::vector<uint32_t*> mipmap_atlases;
     mipmap_atlases.reserve(maxMipmapLevels);
@@ -582,6 +647,12 @@ std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(
     {
         int mipAtlasWidth = std::max(1, atlas_width >> mipLevel);
         int mipAtlasHeight = std::max(1, atlas_height >> mipLevel);
+        if (M == 1 && mipLevel > 0) {
+            auto mip = HalfSize({atlas_width >> (mipLevel-1), atlas_height >> (mipLevel-1),
+                                 mipmap_atlases.back()});
+            mipmap_atlases.push_back(mip.pixels);
+            continue;
+        }
         auto mip_atlas_pixels = new uint32_t[mipAtlasWidth * mipAtlasHeight]{};
 
         // Calculate padding for this mip level (level 0 has most padding, scales down with each level)
@@ -595,26 +666,22 @@ std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(
             const auto& rect = *rectIt;
             auto& texture = *texIt;
 
-            // Skip if texture doesn't have this mipmap level
-            if (mipLevel >= static_cast<int>(M) || texture.levels[mipLevel].pixels == nullptr)
-                continue;
-
-            // Copy texture to atlas with edge extrusion padding
+            // Build the extra floor levels per tile, before extruding edges.
+            // Filtering the packed atlas here would pull dark padding into the tile.
+            auto level = texture.levels[std::min(mipLevel, int(M) - 1)];
+            if (!level.pixels) continue;
+            std::unique_ptr<uint32_t[]> extra;
+            for (int i = M; i <= mipLevel && level.width >= 2 && level.height >= 2; ++i) {
+                level = HalfSize(level);
+                extra.reset(level.pixels);
+            }
+            if (filterHD && texture.floorGrid && mipLevel > 0)
+                FadeFloorGrid(level);
             CopyTextureToAtlasWithPadding(mip_atlas_pixels, mipAtlasWidth,
-                                          texture.levels[mipLevel], rect.x, rect.y, mipLevel, padding);
+                                          level, rect.x, rect.y, mipLevel, padding);
         }
 
         mipmap_atlases.push_back(mip_atlas_pixels);
-    }
-
-    // Clean up texture pixels after copying to atlas
-    for (auto& texture : collection)
-    {
-        for (size_t i = 0; i < M; i++)
-        {
-            delete[] texture.levels[i].pixels;
-            texture.levels[i].pixels = nullptr;
-        }
     }
 
     // Create the atlas texture with all mipmap levels
@@ -660,24 +727,75 @@ std::tuple<sg_image, std::array<glm::vec4, N>> GLRenderer::BindTexturesInternal(
     return std::make_tuple(atlas_texture, atlas_coords);
 }
 
-// Explicit template instantiation for the sizes we use
-template std::tuple<sg_image, std::array<glm::vec4, 32>> GLRenderer::BindTexturesInternal<32, 6>(std::vector<TextureData<6>>&);
-template std::tuple<sg_image, std::array<glm::vec4, 32>> GLRenderer::BindTexturesInternal<32, 1>(std::vector<TextureData<1>>&);
-template std::tuple<sg_image, std::array<glm::vec4, 64>> GLRenderer::BindTexturesInternal<64, 1>(std::vector<TextureData<1>>&);
+
+template<size_t N, size_t M>
+GLRenderer::Atlas<N> GLRenderer::UploadAtlases(std::vector<TextureData<M>>& textures, Atlas<N>& alternate, bool spritesOnly)
+{
+    // Use identical slot ordering in both atlases so vertex buffers never change.
+    auto upload = [&](bool filterHD) {
+        auto [image, coords] = BindTexturesInternal<N, M>(textures, filterHD);
+        return Atlas<N>{image, coords};
+    };
+    auto active = upload(false);
+    if (std::ranges::any_of(textures, [](const auto& t) { return t.overrides[0].pixels; })) {
+        alternate = active;
+        for (auto& t : textures) {
+            if (t.overrides[0].pixels) {
+                t.levels.swap(t.overrides);
+            }
+        }
+        active = upload(!spritesOnly);
+    }
+    for (auto& t : textures) {
+        for (auto* levels : {&t.levels, &t.overrides}) {
+            for (auto& level : *levels) {
+                delete[] level.pixels;
+                level.pixels = nullptr;
+            }
+        }
+    }
+    return active;
+}
 
 void GLRenderer::BindFloorTextures()
 {
-    auto [atlas_texture, atlas_coords] = BindTexturesInternal<32, 6>(floor_textures);
-    state.floor_bindings.images[0] = atlas_texture;
-    state.water_bindings.images[0] = atlas_texture;
-    state.floor_atlas_coords = atlas_coords;
+    auto atlas = UploadAtlases(floor_textures, alternateFloor);
+    state.floor_bindings.images[0] = state.water_bindings.images[0] = atlas.image;
+    state.floor_atlas_coords = atlas.coords;
 }
 
 void GLRenderer::BindWallTextures()
 {
-    auto [atlas_texture, atlas_coords] = BindTexturesInternal<32, 1>(wall_textures);
-    state.wall_bindings.images[0] = atlas_texture;
-    state.wall_atlas_coords = atlas_coords;
+    auto atlas = UploadAtlases(wall_textures, alternateWall);
+    state.wall_bindings.images[0] = atlas.image;
+    state.wall_atlas_coords = atlas.coords;
+}
+
+bool GLRenderer::HasHD() const
+{
+    return alternateFloor.image.id || alternateWall.image.id || alternateBackground.id ||
+           alternateElements.image.id || alternateSprites.image.id;
+}
+
+void GLRenderer::ToggleTextures()
+{
+    textureNoticeUntil = SDL_GetTicks() + 1200;
+    if (!HasHD()) return;
+
+    auto swapAtlas = [](auto& alternate, sg_image& image, auto& coords) {
+        if (!alternate.image.id) return;
+        std::swap(alternate.image, image);
+        std::swap(alternate.coords, coords);
+    };
+    swapAtlas(alternateFloor, state.floor_bindings.images[0], state.floor_atlas_coords);
+    state.water_bindings.images[0] = state.floor_bindings.images[0];
+    swapAtlas(alternateWall, state.wall_bindings.images[0], state.wall_atlas_coords);
+    swapAtlas(alternateSprites, state.sprites_image, state.sprite_atlas_coords);
+    swapAtlas(alternateElements, elementImage, state.free_element_atlas_coords);
+    for (auto& [_, binding] : state.free_element_bindings) binding.images[0] = elementImage;
+    if (alternateBackground.id) std::swap(alternateBackground, state.bkg_bindings.images[0]);
+    usingHD = !usingHD;
+    SDL_Log("Textures: %s", usingHD ? "HD" : "SD");
 }
 
 void GLRenderer::BindFloorVertices(const VerticesData<VertexWithTextureId>& vertices)
@@ -848,6 +966,16 @@ unsigned long GLRenderer::LoadTextureInternal(std::vector<TextureData<NumLevels>
         TextureData<NumLevels> textureData = {};
         textureData.id = id;
 
+        // A surface can use different bitmap resources for each animation frame.
+        auto hd = hdTextures.load(HDTextures::Kind::Bitmap, bitmap->GetResourceId(),
+                                  bitmap->GetXRes(0), bitmap->GetYRes(0), alpha);
+        if (hd.pixels) {
+            textureData.floorGrid = NumLevels > 1 && bitmap->GetResourceId() == MR_STD_FLOOR;
+            textureData.overrides[0] = {hd.width, hd.height, hd.pixels.release()};
+            for (size_t i = 1; i < NumLevels; ++i)
+                textureData.overrides[i] = HalfSize(textureData.overrides[i-1]);
+        }
+
         // Get number of available mipmap levels from bitmap
         int nbSubBitmaps = bitmap->GetNbSubBitmap();
         int levelsToLoad = std::min(static_cast<int>(NumLevels), nbSubBitmaps);
@@ -902,9 +1030,13 @@ unsigned long GLRenderer::LoadSprite(MR_UInt32 id, const MR_Sprite* sprite)
     {
         TextureData<1> textureData = {};
         textureData.id = id;
-        textureData.levels[0].width = sprite->GetItemWidth(),
+        textureData.levels[0].width = sprite->GetItemWidth();
         textureData.levels[0].height = sprite->GetItemHeight() * sprite->GetNbItem();
-        textureData.levels[0].pixels = ConvertSpriteToRGBA8(sprite);
+        auto& base = textureData.levels[0];
+        auto hd = hdTextures.load(HDTextures::Kind::Sprite, id, base.width, base.height);
+        if (hd.pixels)
+            textureData.overrides[0] = {hd.width, hd.height, hd.pixels.release()};
+        base.pixels = ConvertSpriteToRGBA8(sprite);
         sprites.push_back(textureData);
         return sprites.size() - 1;
     }
@@ -922,7 +1054,8 @@ unsigned long GLRenderer::GetSpriteAtlasIndex(MR_UInt32 id) const
 
 void GLRenderer::BindFreeElementTextures()
 {
-    auto [atlas_texture, atlas_coords] = BindTexturesInternal<64, 1>(free_element_textures);
+    auto [atlas_texture, atlas_coords] = UploadAtlases(free_element_textures, alternateElements);
+    elementImage = atlas_texture;
     for (auto& [_, binding] : state.free_element_bindings)
     {
         binding.images[0] = atlas_texture;
@@ -932,7 +1065,7 @@ void GLRenderer::BindFreeElementTextures()
 
 void GLRenderer::BindSpriteTextures()
 {
-    auto [atlas_texture, atlas_coords] = BindTexturesInternal<32, 1>(sprites);
+    auto [atlas_texture, atlas_coords] = UploadAtlases(sprites, alternateSprites, true);
     state.sprites_image = atlas_texture;
     state.sprite_atlas_coords = atlas_coords;
 }
@@ -963,18 +1096,24 @@ void GLRenderer::BindBackgroundVertices(const VerticesData<Vertex>& vertices)
 
 void GLRenderer::BindBackgroundTexture(const MR_UInt8* backImage)
 {
-    auto rgbaBackImg = ConvertBackgroundToRGBA8(backImage);
-
-    sg_image_desc img_desc = {};
-    img_desc.width = MR_BACK_X_RES;
-    img_desc.height = MR_BACK_Y_RES;
-    img_desc.pixel_format = SG_PIXELFORMAT_RGBA8;
-    img_desc.data.subimage[0][0].ptr = rgbaBackImg;
-    img_desc.data.subimage[0][0].size = MR_BACK_X_RES * MR_BACK_Y_RES * 4;
-    auto bkg_texture = sg_make_image(&img_desc);
-
-    state.bkg_bindings.images[0] = bkg_texture;
-    delete[] rgbaBackImg; // todo
+    // Identify panoramas by their original indexed pixels so renamed tracks still match.
+    const auto key = SDL_crc32(0, backImage, MR_BACK_X_RES * MR_BACK_Y_RES);
+    auto hd = hdTextures.load(HDTextures::Kind::Background, key, MR_BACK_X_RES, MR_BACK_Y_RES);
+    auto upload = [](int width, int height, const uint32_t* pixels) {
+        sg_image_desc desc = {};
+        desc.width = width;
+        desc.height = height;
+        desc.pixel_format = SG_PIXELFORMAT_RGBA8;
+        desc.data.subimage[0][0] = {pixels, size_t(width) * height * 4};
+        return sg_make_image(&desc);
+    };
+    std::unique_ptr<uint32_t[]> sd(ConvertBackgroundToRGBA8(backImage));
+    auto& background = state.bkg_bindings.images[0];
+    background = upload(MR_BACK_X_RES, MR_BACK_Y_RES, sd.get());
+    if (hd.pixels) {
+        alternateBackground = background;
+        background = upload(hd.width, hd.height, hd.pixels.get());
+    }
 }
 
 void GLRenderer::MakeGLContextCurrent() const

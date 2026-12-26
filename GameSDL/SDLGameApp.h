@@ -33,6 +33,7 @@ class MR_SDLGameApp
       BOOL InitGame();
       void LoadSelectedTrack(const char* trackFile, int playerId, const std::array<PeerStatus, WebPeerInterface::eMaxClient>& peers, bool hasWeapons, int laps);
       void RefreshView();
+      void ToggleTextures() { if (mGLRenderer) mGLRenderer->ToggleTextures(); }
       bool Simulate();
       void SetControlState(int pState1);
       void SetCurrentWeapon(MR_MainCharacter::eWeapon pWeapon);
